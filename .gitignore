@@ -1,0 +1,63 @@
+# General
+.DS_Store
+*.log
+*.tmp
+*.swp
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+
+# Data files
+data/
+*.csv
+
+# Kaggle credentials
+.kaggle/
+*.json
+!pom.xml
+!package.json
+
+# Logs
+logs/
+*.log
+
+# OS
+Thumbs.db
+
