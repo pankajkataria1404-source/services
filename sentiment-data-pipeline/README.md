@@ -6,7 +6,7 @@ A Python-based microservice for downloading, processing, and analyzing sentiment
 
 - 🚀 FastAPI-based REST API
 - 📊 Download data from Kaggle datasets
-- 🔍 Sentiment analysis using TextBlob and keyword matching
+- 🔍 Sentiment analysis using DistilBERT (Transformer model) and keyword matching
 - 💾 SQLite/PostgreSQL database support
 - 📈 Statistics and analytics endpoints
 - 🔄 Pipeline tracking and monitoring
@@ -181,7 +181,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/sentiment_db
 
 The service supports two sentiment analysis methods:
 
-1. **TextBlob** (default): Uses TextBlob library for polarity analysis
+1. **DistilBERT** (default): Uses DistilBERT transformer model for sentiment analysis
 2. **Keyword-based**: Matches positive/negative keywords
 
 You can configure the method in `sentiment_analyzer.py`.

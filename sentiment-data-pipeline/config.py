@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     BATCH_SIZE: int = 100
     
     # Sentiment Analysis Configuration
-    USE_ML_MODEL: bool = False
-    SENTIMENT_MODEL_PATH: Optional[str] = None
+    USE_ML_MODEL: bool = True  # DistilBERT is enabled by default
+    SENTIMENT_MODEL_PATH: Optional[str] = "distilbert-base-uncased-finetuned-sst-2-english"
+    SENTIMENT_ANALYSIS_METHOD: str = "distilbert"  # Options: 'distilbert', 'keyword'
     
     # Scheduled Pipeline Configuration
     SCHEDULED_PIPELINE_ENABLED: bool = True
