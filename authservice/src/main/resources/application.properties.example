@@ -1,0 +1,24 @@
+spring.application.name=authservice
+
+# JWT Configuration
+# IMPORTANT: Set JWT_SECRET environment variable or use a secure secret
+# Example: export JWT_SECRET=your-super-secret-key-at-least-32-characters-long
+jwt.secret=${JWT_SECRET:CHANGE_THIS_SECRET_KEY_IN_PRODUCTION}
+# JWT Expiration Time (in milliseconds)
+# Examples: 3600000 (1 hour), 86400000 (24 hours), 604800000 (7 days), 2592000000 (30 days)
+jwt.expiration=2592000000
+
+# Database Configuration (H2)
+spring.datasource.url=jdbc:h2:mem:authdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
+
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
