@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentiment-data-pipeline
+  namespace: sentiment-pipeline
+  labels:
+    app: sentiment-data-pipeline
+spec:
+  type: LoadBalancer
+  selector:
+    app: sentiment-data-pipeline
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8083
+      protocol: TCP
+

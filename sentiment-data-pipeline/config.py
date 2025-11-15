@@ -19,8 +19,23 @@ class Settings(BaseSettings):
     PORT: int = 8083
     
     # Database Configuration
-    DATABASE_URL: str = "sqlite:///./sentiment_data.db"
-    # For PostgreSQL: "postgresql://user:password@localhost/dbname"
+    # Support environment variables for Cloud SQL
+    DB_HOST: Optional[str] = None
+    DB_PORT: Optional[str] = None
+    DB_NAME: Optional[str] = None
+    DB_USERNAME: Optional[str] = None
+    DB_PASSWORD: Optional[str] = None
+    DATABASE_URL: Optional[str] = None
+    
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Construct DATABASE_URL from components if provided
+        if self.DB_HOST and self.DB_NAME and self.DB_USERNAME and self.DB_PASSWORD:
+            port = self.DB_PORT or "5432"
+            self.DATABASE_URL = f"postgresql://{self.DB_USERNAME}:{self.DB_PASSWORD}@{self.DB_HOST}:{port}/{self.DB_NAME}"
+        elif not self.DATABASE_URL:
+            # Default to SQLite if no configuration provided
+            self.DATABASE_URL = "sqlite:///./sentiment_data.db"
     
     # Kaggle Configuration
     KAGGLE_USERNAME: Optional[str] = None

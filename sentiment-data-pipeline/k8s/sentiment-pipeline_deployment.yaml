@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentiment-data-pipeline
+  namespace: sentiment-pipeline
+  labels:
+    app: sentiment-data-pipeline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentiment-data-pipeline
+  template:
+    metadata:
+      labels:
+        app: sentiment-data-pipeline
+    spec:
+      serviceAccountName: sentiment-pipeline-sa
+      containers:
+        - name: sentiment-data-pipeline
+          image: asia-south2-docker.pkg.dev/sylvan-octagon-477617-q3/sentiment-repo/sentiment-data-pipeline:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8083
+              name: http
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "8083"
+            - name: DB_HOST
+              value: "127.0.0.1"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "sentiment_db"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-secret
+                  key: DB_PASSWORD
+            - name: KAGGLE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: kaggle-secret
+                  key: KAGGLE_USERNAME
+            - name: KAGGLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kaggle-secret
+                  key: KAGGLE_KEY
+            - name: SCHEDULED_PIPELINE_ENABLED
+              value: "True"
+            - name: SCHEDULED_PIPELINE_INTERVAL_MINUTES
+              value: "30"
+            - name: USE_ML_MODEL
+              value: "True"
+            - name: SENTIMENT_ANALYSIS_METHOD
+              value: "distilbert"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /app/data
+        - name: cloud-sql-proxy
+          image: gcr.io/cloudsql-docker/gce-proxy:1.33.2
+          args:
+            - "/cloud_sql_proxy"
+            - "-log_debug_stdout"
+            - "-instances=sylvan-octagon-477617-q3:asia-south2:authservice-postgres=tcp:0.0.0.0:5432"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data-volume
+          emptyDir: {}

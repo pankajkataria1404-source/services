@@ -1,0 +1,77 @@
+# Cloud Build pipeline for sentiment-data-service
+# -----------------------------------
+# This pipeline performs the following steps:
+#   1. Builds the Spring Boot application using Maven
+#   2. Builds a Docker image and pushes it to Artifact Registry
+#   3. Applies Kubernetes manifests and updates the deployment image in GKE
+#
+# Required setup:
+#   - Artifact Registry repository (Docker) created in the specified region
+#   - GKE cluster with the provided name/region
+#   - Cloud Build service account granted permissions:
+#       roles/artifactregistry.writer
+#       roles/container.developer
+#       roles/cloudsql.client (if Cloud SQL access is required)
+#   - Cloud Build must have access to kubectl (already included via Cloud SDK image)
+#
+# Customize the substitutions below to match your environment.
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+
+substitutions:
+  _REGION: asia-south2                      # Artifact Registry region
+  _REPOSITORY: sentiment-repo               # Artifact Registry repository
+  _IMAGE_NAME: sentiment-data-service      # Image name within the repository
+  _IMAGE_TAG: latest                        # Docker image tag (default: latest, or use $SHORT_SHA/$COMMIT_SHA in Git triggers)
+  _CLUSTER: authservice-cluster             # GKE cluster name
+  _CLUSTER_LOCATION: asia-south2            # GKE cluster location (region or zone)
+  _K8S_NAMESPACE: sentiment-data-service   # Kubernetes namespace for deployment
+
+steps:
+  # Step 1: Build the Spring Boot jar
+  - name: 'gcr.io/cloud-builders/mvn'
+    entrypoint: mvn
+    args: ['-B', 'clean', 'package', '-DskipTests']
+
+  # Step 2: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+      - '.'
+
+  # Step 3: Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+
+  # Step 4: Deploy to GKE (requires kubectl permissions)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        echo "Getting GKE credentials..."
+        gcloud container clusters get-credentials $_CLUSTER --region $_CLUSTER_LOCATION --project sylvan-octagon-477617-q3
+
+        echo "Applying Kubernetes manifests..."
+        kubectl apply -f k8s/namespace.yaml
+        kubectl apply -f k8s/service-account.yaml
+        kubectl apply -f k8s/sentiment-data-service_deployment.yaml
+        kubectl apply -f k8s/sentiment-data-service_service.yaml
+
+        echo "Updating deployment image to the new build..."
+        kubectl set image -n $_K8S_NAMESPACE deployment/sentiment-data-service \
+          sentiment-data-service=$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG
+        
+        echo "Rolling out deployment..."
+        kubectl rollout status -n $_K8S_NAMESPACE deployment/sentiment-data-service --timeout=5m
+
+images:
+  - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+

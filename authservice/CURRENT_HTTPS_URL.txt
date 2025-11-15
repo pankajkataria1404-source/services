@@ -1,0 +1,12 @@
+https://returned-collective-dice-dependence.trycloudflare.com
+
+This URL is active as long as the Cloudflare tunnel is running.
+If the tunnel restarts, you'll get a new URL.
+
+To get the current URL:
+  cd authservice
+  ./GET_HTTPS_URL.sh
+
+Or check the log:
+  tail cloudflare-tunnel.log | grep trycloudflare
+

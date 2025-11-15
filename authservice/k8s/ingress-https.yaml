@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: authservice-ingress-https
+  namespace: authservice
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "authservice-ip"
+    networking.gke.io/managed-certificates: "authservice-cert"
+    kubernetes.io/ingress.allow-http: "false"  # Disable HTTP, only HTTPS
+spec:
+  rules:
+  - host: auth.yourdomain.com  # REPLACE with your actual domain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: authservice
+            port:
+              number: 80
+  # TLS is handled automatically by Google Managed Certificate
+

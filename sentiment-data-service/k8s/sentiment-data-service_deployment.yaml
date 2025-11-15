@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentiment-data-service
+  namespace: sentiment-data-service
+  labels:
+    app: sentiment-data-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentiment-data-service
+  template:
+    metadata:
+      labels:
+        app: sentiment-data-service
+    spec:
+      serviceAccountName: sentiment-data-service-sa
+      containers:
+        - name: sentiment-data-service
+          image: asia-south2-docker.pkg.dev/sylvan-octagon-477617-q3/sentiment-repo/sentiment-data-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8082
+              name: http
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: SERVER_PORT
+              value: "8082"
+            - name: DB_NAME
+              value: "sentiment_db"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://127.0.0.1:5432/sentiment_db"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-secret
+                  key: DB_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-db-secret
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
+            - name: PIPELINE_SCHEDULED_ENABLED
+              value: "true"
+            - name: PIPELINE_SCHEDULED_CRON
+              value: "0 0/30 * * * *"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+        - name: cloud-sql-proxy
+          image: gcr.io/cloudsql-docker/gce-proxy:1.33.2
+          args:
+            - "/cloud_sql_proxy"
+            - "-log_debug_stdout"
+            - "-instances=sylvan-octagon-477617-q3:asia-south2:authservice-postgres=tcp:0.0.0.0:5432"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+

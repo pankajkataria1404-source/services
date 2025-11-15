@@ -60,7 +60,7 @@
 - **Connection Name:** `sylvan-octagon-477617-q3:asia-south2:authservice-postgres`
 - **Database:** `sentiment_db`
 - **Username:** `pankajkataria`
-- **Password:** `TempPassword123!` ⚠️ **Change this in production!**
+- **Password:** `YOUR_PASSWORD` (set via secret manager) ⚠️ **Change this in production!**
 
 ### Artifact Registry
 - **Repository:** `asia-south2-docker.pkg.dev/sylvan-octagon-477617-q3/sentiment-repo`
@@ -117,7 +117,7 @@ curl http://<EXTERNAL_IP>/api/health
 
 ## ⚠️ Important Notes
 
-1. **Database Password:** The current password is `TempPassword123!`. **Change this immediately** for production use:
+1. **Database Password:** Set via secret manager. **Change this immediately** for production use:
    ```bash
    gcloud sql users set-password pankajkataria \
      --instance=authservice-postgres \
