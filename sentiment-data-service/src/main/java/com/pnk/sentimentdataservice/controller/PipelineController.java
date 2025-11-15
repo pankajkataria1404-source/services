@@ -93,6 +93,17 @@ public class PipelineController {
             stats.setPositiveCount(positiveCount);
             stats.setNegativeCount(negativeCount);
             stats.setNeutralCount(neutralCount);
+            
+            // Calculate percentages
+            if (totalRecords > 0) {
+                stats.setPositivePercentage((double) positiveCount / totalRecords * 100.0);
+                stats.setNegativePercentage((double) negativeCount / totalRecords * 100.0);
+                stats.setNeutralPercentage((double) neutralCount / totalRecords * 100.0);
+            } else {
+                stats.setPositivePercentage(0.0);
+                stats.setNegativePercentage(0.0);
+                stats.setNeutralPercentage(0.0);
+            }
 
             return ResponseEntity.ok(stats);
         } catch (Exception e) {
@@ -145,6 +156,9 @@ public class PipelineController {
         private long positiveCount;
         private long negativeCount;
         private long neutralCount;
+        private double positivePercentage;
+        private double negativePercentage;
+        private double neutralPercentage;
 
         public long getTotalRecords() {
             return totalRecords;
@@ -176,6 +190,30 @@ public class PipelineController {
 
         public void setNeutralCount(long neutralCount) {
             this.neutralCount = neutralCount;
+        }
+
+        public double getPositivePercentage() {
+            return positivePercentage;
+        }
+
+        public void setPositivePercentage(double positivePercentage) {
+            this.positivePercentage = positivePercentage;
+        }
+
+        public double getNegativePercentage() {
+            return negativePercentage;
+        }
+
+        public void setNegativePercentage(double negativePercentage) {
+            this.negativePercentage = negativePercentage;
+        }
+
+        public double getNeutralPercentage() {
+            return neutralPercentage;
+        }
+
+        public void setNeutralPercentage(double neutralPercentage) {
+            this.neutralPercentage = neutralPercentage;
         }
     }
 
