@@ -43,6 +43,35 @@ build/
 # Environment variables
 .env
 .env.local
+.env.*
+!.env.example
+!.env.template
+
+# Docker Compose with secrets
+docker-compose.yml
+!docker-compose.yml.example
+!docker-compose.yml.template
+
+# Secrets and credentials
+*secret*
+*password*
+*key*
+*token*
+!*secret*.example
+!*secret*.template
+!*password*.example
+!*password*.template
+
+# Kubernetes secrets (actual secrets, not templates)
+k8s/*secret*.yaml
+!k8s/*secret*.example
+!k8s/*secret*.template
+!k8s/secrets.yaml
+
+# Local configuration with secrets
+application-local.properties
+application-prod.properties
+!application.properties.example
 
 # Data files
 data/
@@ -61,3 +90,5 @@ logs/
 # OS
 Thumbs.db
 
+docker-compose.yml.local
+*.local

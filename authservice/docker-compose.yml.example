@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: authservice-db
+    restart: always
+    environment:
+      POSTGRES_DB: sentiment_db
+      POSTGRES_USER: ${DB_USERNAME:-your_db_username}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-your_db_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  authservice:
+    build: .
+    container_name: authservice-app
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db                       # matches service name of Postgres
+      DB_PORT: 5432
+      DB_NAME: sentiment_db
+      DB_USERNAME: ${DB_USERNAME:-your_db_username}
+      DB_PASSWORD: ${DB_PASSWORD:-your_db_password}
+      JWT_SECRET: ${JWT_SECRET:-your_jwt_secret_key_here}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sentiment_db
+    ports:
+      - "8080:8080"
+    restart: always
+
+volumes:
+  postgres_data:
+    driver: local
+
