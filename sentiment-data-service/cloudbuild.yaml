@@ -34,20 +34,25 @@ steps:
   - name: 'gcr.io/cloud-builders/mvn'
     entrypoint: mvn
     args: ['-B', 'clean', 'package', '-DskipTests']
+    dir: 'sentiment-data-service'
 
-  # Step 2: Build Docker image
+  # Step 2: Build Docker image (linux/amd64)
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'build'
+      - '--platform'
+      - 'linux/amd64'
       - '-t'
       - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
       - '.'
+    dir: 'sentiment-data-service'
 
   # Step 3: Push image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
       - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+    dir: 'sentiment-data-service'
 
   # Step 4: Deploy to GKE (requires kubectl permissions)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -60,10 +65,10 @@ steps:
         gcloud container clusters get-credentials $_CLUSTER --region $_CLUSTER_LOCATION --project sylvan-octagon-477617-q3
 
         echo "Applying Kubernetes manifests..."
-        kubectl apply -f k8s/namespace.yaml
-        kubectl apply -f k8s/service-account.yaml
-        kubectl apply -f k8s/sentiment-data-service_deployment.yaml
-        kubectl apply -f k8s/sentiment-data-service_service.yaml
+        kubectl apply -n $_K8S_NAMESPACE -f sentiment-data-service/k8s/namespace.yaml || true
+        kubectl apply -f sentiment-data-service/k8s/service-account.yaml
+        kubectl apply -f sentiment-data-service/k8s/sentiment-data-service_deployment.yaml
+        kubectl apply -f sentiment-data-service/k8s/sentiment-data-service_service.yaml
 
         echo "Updating deployment image to the new build..."
         kubectl set image -n $_K8S_NAMESPACE deployment/sentiment-data-service \

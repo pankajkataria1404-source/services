@@ -1,5 +1,3 @@
-import { SentimentStatistics } from '../services/sentimentService'
-
 interface StatCardProps {
   title: string
   value: number

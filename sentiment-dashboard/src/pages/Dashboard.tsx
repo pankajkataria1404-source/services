@@ -6,7 +6,6 @@ import SentimentPieChart from '../components/SentimentPieChart'
 import SentimentTrends from '../components/SentimentTrends'
 import SentimentTable from '../components/SentimentTable'
 import StatCard from '../components/StatCard'
-import toast from 'react-hot-toast'
 
 const Dashboard = () => {
   const { user, logout } = useAuth()
@@ -15,18 +14,13 @@ const Dashboard = () => {
     queryKey: ['statistics'],
     queryFn: () => sentimentService.getStatistics(),
     refetchInterval: 30000, // Refetch every 30 seconds
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to load statistics')
-    },
   })
 
   const { data: sentiments, isLoading: sentimentsLoading } = useQuery({
     queryKey: ['sentiments'],
     queryFn: () => sentimentService.getSentiments({ limit: 100 }),
     refetchInterval: 30000,
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to load sentiments')
-    },
+    initialData: [],
   })
 
   return (
@@ -137,7 +131,7 @@ const Dashboard = () => {
             <div className="flex items-center justify-center h-64 text-gray-400">
               Loading sentiments...
             </div>
-          ) : sentiments && sentiments.length > 0 ? (
+          ) : sentiments && Array.isArray(sentiments) && sentiments.length > 0 ? (
             <SentimentTable sentiments={sentiments} />
           ) : (
             <div className="flex items-center justify-center h-64 text-gray-400">

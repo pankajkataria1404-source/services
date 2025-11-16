@@ -18,6 +18,7 @@ from models import EnergySentiment, PipelineRun
 from pipeline_service import PipelineService
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
+from datetime import timedelta
 
 # Configure logging
 logging.basicConfig(
@@ -37,7 +38,7 @@ app = FastAPI(
 scheduler = BackgroundScheduler()
 
 def run_scheduled_pipeline():
-    """Scheduled task to run pipeline every 30 minutes"""
+    """Scheduled task to run pipeline at configured interval"""
     if not settings.SCHEDULED_PIPELINE_ENABLED:
         logger.debug("Scheduled pipeline execution is disabled")
         return
@@ -72,15 +73,25 @@ async def startup_event():
     
     # Start scheduler if enabled
     if settings.SCHEDULED_PIPELINE_ENABLED:
+        # Use days if configured, otherwise fall back to minutes
+        if hasattr(settings, 'SCHEDULED_PIPELINE_INTERVAL_DAYS') and settings.SCHEDULED_PIPELINE_INTERVAL_DAYS > 0:
+            interval_days = settings.SCHEDULED_PIPELINE_INTERVAL_DAYS
+            trigger = IntervalTrigger(days=interval_days)
+            interval_description = f"{interval_days} day{'s' if interval_days > 1 else ''}"
+        else:
+            interval_minutes = settings.SCHEDULED_PIPELINE_INTERVAL_MINUTES
+            trigger = IntervalTrigger(minutes=interval_minutes)
+            interval_description = f"{interval_minutes} minute{'s' if interval_minutes > 1 else ''}"
+        
         scheduler.add_job(
             run_scheduled_pipeline,
-            trigger=IntervalTrigger(minutes=settings.SCHEDULED_PIPELINE_INTERVAL_MINUTES),
+            trigger=trigger,
             id='pipeline_job',
-            name='Run pipeline every 30 minutes',
+            name=f'Run pipeline every {interval_description}',
             replace_existing=True
         )
         scheduler.start()
-        logger.info(f"Scheduled pipeline started: runs every {settings.SCHEDULED_PIPELINE_INTERVAL_MINUTES} minutes")
+        logger.info(f"Scheduled pipeline started: runs every {interval_description}")
 
 @app.on_event("shutdown")
 async def shutdown_event():

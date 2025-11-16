@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_SENTIMENT_SERVICE_URL || 'http://localhost:8082'
+const API_BASE_URL = import.meta.env.VITE_SENTIMENT_SERVICE_URL || ''
 
 export interface SentimentData {
   id: number

@@ -1,0 +1,68 @@
+# Cloud Build pipeline for sentiment-dashboard
+# -----------------------------------
+# This pipeline performs the following steps:
+#   1. Builds a Docker image with production URLs and pushes it to Artifact Registry
+#   2. Applies Kubernetes manifests and updates the deployment image in GKE
+#
+# Required setup:
+#   - Artifact Registry repository (Docker) created in the specified region
+#   - GKE cluster with the provided name/region
+#   - Cloud Build service account granted permissions:
+#       roles/artifactregistry.writer
+#       roles/container.developer
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+
+substitutions:
+  _REGION: asia-south2                      # Artifact Registry region
+  _REPOSITORY: sentiment-repo               # Artifact Registry repository
+  _IMAGE_NAME: sentiment-dashboard           # Image name within the repository
+  _IMAGE_TAG: latest                        # Docker image tag
+  _CLUSTER: authservice-cluster             # GKE cluster name
+  _CLUSTER_LOCATION: asia-south2            # GKE cluster location (region or zone)
+  _K8S_NAMESPACE: sentiment-dashboard       # Kubernetes namespace for deployment
+
+steps:
+  # Step 1: Build Docker image (no Vite base URLs => same-origin + Nginx proxy)
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+      - '.'
+    dir: 'sentiment-dashboard'
+
+  # Step 2: Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+    dir: 'sentiment-dashboard'
+
+  # Step 3: Deploy to GKE
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        echo "Getting GKE credentials..."
+        gcloud container clusters get-credentials $_CLUSTER --region $_CLUSTER_LOCATION --project sylvan-octagon-477617-q3
+
+        echo "Applying Kubernetes manifests..."
+        kubectl apply -f sentiment-dashboard/k8s/namespace.yaml
+        kubectl apply -f sentiment-dashboard/k8s/sentiment-dashboard_deployment.yaml
+        kubectl apply -f sentiment-dashboard/k8s/sentiment-dashboard_service.yaml
+
+        echo "Updating deployment image to the new build..."
+        kubectl set image -n $_K8S_NAMESPACE deployment/sentiment-dashboard \
+          sentiment-dashboard=$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG
+        
+        echo "Rolling out deployment..."
+        kubectl rollout status -n $_K8S_NAMESPACE deployment/sentiment-dashboard --timeout=5m
+
+images:
+  - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+

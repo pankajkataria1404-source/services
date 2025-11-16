@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentiment-dashboard
+  namespace: sentiment-dashboard
+  labels:
+    app: sentiment-dashboard
+spec:
+  type: LoadBalancer
+  selector:
+    app: sentiment-dashboard
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      protocol: TCP
+

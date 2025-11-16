@@ -36,12 +36,14 @@ steps:
       - '-t'
       - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
       - '.'
+    dir: 'sentiment-data-pipeline'
 
   # Step 2: Push image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
       - '$_REGION-docker.pkg.dev/sylvan-octagon-477617-q3/$_REPOSITORY/$_IMAGE_NAME:$_IMAGE_TAG'
+    dir: 'sentiment-data-pipeline'
 
   # Step 3: Deploy to GKE (requires kubectl permissions)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -54,10 +56,10 @@ steps:
         gcloud container clusters get-credentials $_CLUSTER --region $_CLUSTER_LOCATION --project sylvan-octagon-477617-q3
 
         echo "Applying Kubernetes manifests..."
-        kubectl apply -f k8s/namespace.yaml
-        kubectl apply -f k8s/service-account.yaml
-        kubectl apply -f k8s/sentiment-pipeline_deployment.yaml
-        kubectl apply -f k8s/sentiment-pipeline_service.yaml
+        kubectl apply -f sentiment-data-pipeline/k8s/namespace.yaml
+        kubectl apply -f sentiment-data-pipeline/k8s/service-account.yaml
+        kubectl apply -f sentiment-data-pipeline/k8s/sentiment-pipeline_deployment.yaml
+        kubectl apply -f sentiment-data-pipeline/k8s/sentiment-pipeline_service.yaml
 
         echo "Updating deployment image to the new build..."
         kubectl set image -n $_K8S_NAMESPACE deployment/sentiment-data-pipeline \

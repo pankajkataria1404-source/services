@@ -12,23 +12,21 @@
 # =============================================
 
 # ---------- Stage 1: Build ----------
-FROM eclipse-temurin:17-jdk-jammy AS builder
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
 
 WORKDIR /workspace
 
-# Copy Maven wrapper and project files first (for better caching)
-COPY mvnw .
-COPY .mvn .mvn
+# Copy pom first for dependency caching
 COPY pom.xml pom.xml
 
 # Download dependencies (layer cached)
-RUN chmod +x mvnw && ./mvnw dependency:go-offline
+RUN mvn -B -e -V dependency:go-offline
 
 # Copy the remainder of the source code
 COPY src src
 
 # Build the application (skip tests to reduce build time)
-RUN ./mvnw clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
 # ---------- Stage 2: Runtime ----------
 FROM eclipse-temurin:17-jdk-jammy

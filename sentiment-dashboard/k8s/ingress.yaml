@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dashboard-ingress
+  namespace: sentiment-dashboard
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    networking.gke.io/managed-certificates: "dashboard-cert"
+    networking.gke.io/v1beta1.FrontendConfig: "https-redirect"
+    kubernetes.io/ingress.global-static-ip-name: "dashboard-ip"
+spec:
+  ingressClassName: gce
+  rules:
+  - host: enersenti.pnk.ai
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sentiment-dashboard
+            port:
+              number: 80

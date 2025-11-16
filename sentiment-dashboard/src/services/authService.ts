@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_AUTH_SERVICE_URL || 'http://localhost:8080'
+const API_BASE_URL = import.meta.env.VITE_AUTH_SERVICE_URL || ''
 
 interface LoginResponse {
   token: string

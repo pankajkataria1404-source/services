@@ -58,7 +58,8 @@ class Settings(BaseSettings):
     
     # Scheduled Pipeline Configuration
     SCHEDULED_PIPELINE_ENABLED: bool = True
-    SCHEDULED_PIPELINE_INTERVAL_MINUTES: int = 30
+    SCHEDULED_PIPELINE_INTERVAL_MINUTES: int = 30  # For backward compatibility
+    SCHEDULED_PIPELINE_INTERVAL_DAYS: int = 10  # Primary interval (10 days)
     SCHEDULED_LIMIT_RECORDS: int = 1000
     
     class Config:

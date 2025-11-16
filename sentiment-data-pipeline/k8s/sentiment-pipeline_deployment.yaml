@@ -58,6 +58,8 @@ spec:
               value: "True"
             - name: SCHEDULED_PIPELINE_INTERVAL_MINUTES
               value: "30"
+            - name: SCHEDULED_PIPELINE_INTERVAL_DAYS
+              value: "10"
             - name: USE_ML_MODEL
               value: "True"
             - name: SENTIMENT_ANALYSIS_METHOD
